@@ -1,10 +1,18 @@
+
 [build]
   functions = "netlify/functions"
 
 [functions]
   node_bundler = "esbuild"
 
+# Backend API redirect
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/api/:splat"
+  status = 200
+
+# React frontend fallback
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
   status = 200
