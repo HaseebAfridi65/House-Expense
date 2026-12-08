@@ -22,9 +22,7 @@ function normalizeStatusAndPaymentDate({ status, payment_date }) {
   return { status: 'pending', payment_date: null };
 }
 
-async function listExpenses(userId, filters = {}) {
-  let query = supabaseAdmin.from(TABLE).select('*', { count: 'exact' });
-
+function applyFilters(query, filters) {
   if (filters.search) {
     query = query.ilike('description', `%${filters.search}%`);
   }
@@ -41,6 +39,36 @@ async function listExpenses(userId, filters = {}) {
     query = query.lte('expense_date', filters.to);
   }
 
+  return query;
+}
+
+// Sums the amount of EVERY row matching the filters (not just the current page).
+async function sumMatchingAmount(filters) {
+  const PAGE = 1000; // Supabase's default max rows per request
+  let total = 0;
+  let from = 0;
+
+  while (true) {
+    const { data, error } = await applyFilters(
+      supabaseAdmin.from(TABLE).select('amount'),
+      filters
+    )
+      .order('id', { ascending: true })
+      .range(from, from + PAGE - 1);
+
+    if (error) throw new ApiError(500, error.message);
+
+    for (const row of data) total += Number(row.amount) || 0;
+    if (data.length < PAGE) break;
+    from += PAGE;
+  }
+
+  return total;
+}
+
+async function listExpenses(userId, filters = {}) {
+  let query = applyFilters(supabaseAdmin.from(TABLE).select('*', { count: 'exact' }), filters);
+
   const sortMap = {
     newest: { column: 'expense_date', ascending: false },
     oldest: { column: 'expense_date', ascending: true },
@@ -56,10 +84,10 @@ async function listExpenses(userId, filters = {}) {
   const end = start + pageSize - 1;
   query = query.range(start, end);
 
-  const { data, error, count } = await query;
+  const [{ data, error, count }, totalAmount] = await Promise.all([query, sumMatchingAmount(filters)]);
   if (error) throw new ApiError(500, error.message);
 
-  return { items: data, total: count, page, pageSize };
+  return { items: data, total: count, totalAmount, page, pageSize };
 }
 
 async function getExpenseById(id) {
