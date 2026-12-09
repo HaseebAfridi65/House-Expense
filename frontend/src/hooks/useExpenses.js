@@ -6,6 +6,7 @@ import { fetchExpenses } from '../services/expenseService';
 export default function useExpenses(filters) {
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
+  const [totalAmount, setTotalAmount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -14,8 +15,9 @@ export default function useExpenses(filters) {
     setError(null);
     try {
       const result = await fetchExpenses(filters);
-      setItems(result.items);
-      setTotal(result.total);
+      setItems(result.items || []);
+      setTotal(result.total || 0);
+      setTotalAmount(Number(result.totalAmount) || 0);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -28,5 +30,5 @@ export default function useExpenses(filters) {
     load();
   }, [load]);
 
-  return { items, total, loading, error, reload: load, setItems };
+  return { items, total, totalAmount, loading, error, reload: load, setItems };
 }
