@@ -1,11 +1,12 @@
-import { Card, CardContent, Typography } from '@mui/material';
+import { Card, CardContent, Typography, useTheme } from '@mui/material';
 import { PieChart } from '@mui/x-charts/PieChart';
 import { formatCurrency } from '../../utils/currency';
 
 export default function PaidVsPendingChart({ paid = 0, pending = 0 }) {
+  const theme = useTheme();
   const data = [
-    { id: 'paid', value: paid, label: 'Paid', color: '#16A34A' },
-    { id: 'pending', value: pending, label: 'Pending', color: '#F59E0B' },
+    { id: 'paid', value: paid, label: 'Paid', color: theme.palette.success.main },
+    { id: 'pending', value: pending, label: 'Pending', color: theme.palette.warning.main },
   ];
 
   return (
@@ -16,6 +17,9 @@ export default function PaidVsPendingChart({ paid = 0, pending = 0 }) {
         </Typography>
         <PieChart
           height={260}
+          sx={{
+            '& .MuiChartsLegend-series text': { fill: theme.palette.text.secondary },
+          }}
           series={[
             {
               data,
