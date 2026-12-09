@@ -12,6 +12,7 @@ import EmptyState from '../../components/common/EmptyState';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import { deleteExpense, updateExpenseStatus } from '../../services/expenseService';
+import { formatCurrency } from '../../utils/currency';
 
 const PAGE_SIZE = 10;
 
@@ -39,7 +40,7 @@ export default function Expenses() {
     [search, status, dateRange, sort, page]
   );
 
-  const { items, total, loading, error, reload, setItems } = useExpenses(filters);
+  const { items, total, totalAmount, loading, error, reload, setItems } = useExpenses(filters);
 
   async function handleToggleStatus(row, nextStatus) {
     const updated = await updateExpenseStatus(row.id, nextStatus);
@@ -122,6 +123,35 @@ export default function Expenses() {
 
       <Card>
         <CardContent>
+          {!loading && !error && (
+            <Box
+              sx={{
+                mb: 2.5,
+                p: 2,
+                borderRadius: 2,
+                bgcolor: 'primary.50',
+                border: '1px solid',
+                borderColor: 'primary.100',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 1,
+              }}
+            >
+              <Box>
+                <Typography variant="body2" color="text.secondary">
+                  Total amount for matching expenses
+                </Typography>
+                <Typography variant="h5" sx={{ fontWeight: 700, color: 'primary.main' }}>
+                  {formatCurrency(totalAmount)}
+                </Typography>
+              </Box>
+              <Typography variant="body2" color="text.secondary">
+                {total} {total === 1 ? 'expense' : 'expenses'} found
+              </Typography>
+            </Box>
+          )}
           {loading ? (
             <LoadingSpinner label="Loading expenses…" />
           ) : error ? (
