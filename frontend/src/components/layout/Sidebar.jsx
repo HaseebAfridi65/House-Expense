@@ -34,13 +34,13 @@ function SidebarContent({ onNavigate }) {
   const { user, logout } = useAuth();
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: 'background.paper', color: 'text.primary' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 2.5, py: 3 }}>
-        <Avatar sx={{ bgcolor: 'primary.main', width: 36, height: 36 }}>
+        <Avatar sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', width: 38, height: 38, borderRadius: 2.5 }}>
           <HomeWorkRoundedIcon fontSize="small" />
         </Avatar>
         <Box>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, lineHeight: 1.1 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em' }}>
             Ghar Kharcha
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -60,17 +60,23 @@ function SidebarContent({ onNavigate }) {
             onClick={onNavigate}
             sx={{
               borderRadius: 2,
-              mb: 0.5,
+              mb: 0.6,
+              minHeight: 44,
+              color: 'text.secondary',
+              '& .MuiListItemIcon-root': { color: 'inherit' },
+              '&:hover': { bgcolor: 'action.hover', color: 'text.primary' },
               '&.active': {
-                bgcolor: 'primary.main',
-                color: 'primary.contrastText',
-                '& .MuiListItemIcon-root': { color: 'primary.contrastText' },
-                '&:hover': { bgcolor: 'primary.dark' },
+                bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(163, 177, 138, 0.16)' : 'rgba(82, 121, 111, 0.11)',
+                color: 'primary.main',
+                '& .MuiListItemIcon-root': { color: 'primary.main' },
+                '&:hover': {
+                  bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(163, 177, 138, 0.22)' : 'rgba(82, 121, 111, 0.16)',
+                },
               },
             }}
           >
             <ListItemIcon sx={{ minWidth: 40 }}>{item.icon}</ListItemIcon>
-            <ListItemText primary={item.label} primaryTypographyProps={{ fontWeight: 600, fontSize: 14 }} />
+            <ListItemText primary={item.label} primaryTypographyProps={{ fontWeight: 650, fontSize: 14 }} />
           </ListItemButton>
         ))}
       </List>
@@ -78,7 +84,7 @@ function SidebarContent({ onNavigate }) {
       <Divider />
 
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 2 }}>
-        <Avatar sx={{ width: 32, height: 32, bgcolor: 'grey.300', color: 'text.primary', fontSize: 14 }}>
+        <Avatar sx={{ width: 34, height: 34, bgcolor: 'action.selected', color: 'text.primary', fontSize: 14 }}>
           {(user?.email || '?')[0].toUpperCase()}
         </Avatar>
         <Box sx={{ minWidth: 0, flexGrow: 1 }}>
@@ -100,7 +106,6 @@ function SidebarContent({ onNavigate }) {
 export default function Sidebar({ mobileOpen, onClose }) {
   return (
     <>
-      {/* Permanent sidebar on desktop */}
       <Drawer
         variant="permanent"
         sx={{
@@ -112,6 +117,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
             boxSizing: 'border-box',
             borderRight: '1px solid',
             borderColor: 'divider',
+            bgcolor: 'background.paper',
           },
         }}
         open
@@ -119,7 +125,6 @@ export default function Sidebar({ mobileOpen, onClose }) {
         <SidebarContent />
       </Drawer>
 
-      {/* Drawer overlay on mobile */}
       <Drawer
         variant="temporary"
         open={mobileOpen}
@@ -127,7 +132,11 @@ export default function Sidebar({ mobileOpen, onClose }) {
         ModalProps={{ keepMounted: true }}
         sx={{
           display: { xs: 'block', md: 'none' },
-          '& .MuiDrawer-paper': { width: SIDEBAR_WIDTH, boxSizing: 'border-box' },
+          '& .MuiDrawer-paper': {
+            width: SIDEBAR_WIDTH,
+            boxSizing: 'border-box',
+            bgcolor: 'background.paper',
+          },
         }}
       >
         <SidebarContent onNavigate={onClose} />
