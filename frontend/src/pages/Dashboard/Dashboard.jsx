@@ -60,17 +60,26 @@ export default function Dashboard() {
   if (error) return <ErrorMessage message={error} onRetry={load} />;
 
   return (
-    <Box>
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" sx={{ fontWeight: 700 }}>
+    <Box sx={{ maxWidth: 1600, mx: 'auto' }}>
+      <Box sx={{ mb: 3.5 }}>
+        <Typography
+          variant="h4"
+          sx={{
+            fontWeight: 800,
+            letterSpacing: '-0.04em',
+            fontSize: { xs: '1.65rem', sm: '2rem' },
+            color: 'text.primary',
+            mb: 0.5,
+          }}
+        >
           {greeting()}{user?.email ? `, ${user.email.split('@')[0]}` : ''}
         </Typography>
-        <Typography variant="body2" color="text.secondary">
-          House Construction Expenses
+        <Typography variant="body1" color="text.secondary">
+          Here&apos;s an overview of your house construction expenses.
         </Typography>
       </Box>
 
-      <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
+      <Grid container spacing={2.5} sx={{ mb: 3 }}>
         <Grid item xs={12} sm={6} lg={3}>
           <StatCard label="Total Expenses" value={formatCurrency(summary?.total)} icon={<PaidRoundedIcon />} tone="primary" />
         </Grid>
